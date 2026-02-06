@@ -118,7 +118,7 @@
 
 - name: Wait until Firefox profile folder appears
   ansible.builtin.shell:
-    cmd: "ls /home/{{ install_user }}/.mozilla/firefox | grep '.dev-edition-default'"
+    cmd: "ls /home/{{ install_user }}/.config/mozilla/firefox | grep '.dev-edition-default'"
   register: profile_check
   changed_when: false
   failed_when: profile_check.rc != 0
@@ -128,7 +128,7 @@
 
 - name: Find Firefox profile folder
   ansible.builtin.find:
-    paths: "/home/{{ install_user }}/.mozilla/firefox"
+    paths: "/home/{{ install_user }}/.config/mozilla/firefox"
     file_type: directory  
     patterns: "*.dev-edition-default"
   register: firefox_profiles
@@ -140,7 +140,7 @@
 
 - name: Generate logins.json for stored credentials
   ansible.builtin.copy:
-    dest: "/home/{{ install_user }}/.mozilla/firefox/{{ firefox_profile }}/logins.json"
+    dest: "/home/{{ install_user }}/.config/mozilla/firefox/{{ firefox_profile }}/logins.json"
     content: |
       {
         "nextId": 2,
@@ -176,7 +176,7 @@
 
 - name: Configure Firefox to use HTTP, HTTPS, and SOCKS proxy through user.js
   ansible.builtin.copy:
-    dest: "/home/{{ install_user }}/.mozilla/firefox/{{ firefox_profile }}/user.js"
+    dest: "/home/{{ install_user }}/.config/mozilla/firefox/{{ firefox_profile }}/user.js"
     content: |
       // Use manual proxy configuration
       user_pref("network.proxy.type", 1);
@@ -208,7 +208,7 @@
 
 - name: Append to user.js to allow unsigned extensions 
   ansible.builtin.lineinfile:
-    path: "/home/{{ install_user }}/.mozilla/firefox/{{ firefox_profile }}/user.js"
+    path: "/home/{{ install_user }}/.config/mozilla/firefox/{{ firefox_profile }}/user.js"
     line: 'user_pref("xpinstall.signatures.required", false);'
     create: yes
   when: allow_unsigned_extensions 
